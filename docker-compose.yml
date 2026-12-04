@@ -1,0 +1,29 @@
+# Sobe um PostgreSQL local para o projeto.
+#   docker compose up -d     -> liga o banco
+#   docker compose down      -> desliga (os dados continuam no volume)
+#   docker compose down -v   -> desliga E apaga os dados (começa do zero)
+services:
+  db:
+    image: postgres:16
+    container_name: pin-db
+    environment:
+      POSTGRES_USER: pin
+      POSTGRES_PASSWORD: pin
+      POSTGRES_DB: pin
+    ports:
+      # "porta-no-seu-pc:porta-dentro-do-container"
+      # Se você já tem um Postgres na 5432, rode com POSTGRES_PORT=5433
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pin-data:/var/lib/postgresql/data
+      # Scripts nesta pasta rodam UMA vez, quando o volume está vazio.
+      # Aqui criamos o banco separado usado pelos testes automatizados.
+      - ./db/docker-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pin -d pin"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pin-data:
