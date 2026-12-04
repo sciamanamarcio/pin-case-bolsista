@@ -1,0 +1,977 @@
+{
+  "info": {
+    "name": "PIN · Comércio exterior",
+    "description": "Coleção da API do case PIN. Defina a variável baseUrl (padrão http://localhost:3000). Cada requisição traz testes automáticos; rode a coleção inteira pelo Collection Runner ou por `npm run postman`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Visão geral",
+      "item": [
+        {
+          "name": "200 · PR, exportação, 2024–2025 (com variação)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('KPIs presentes', () => pm.expect(d.kpis).to.have.all.keys('valorTotalUsd','variacaoPeriodoAnteriorPct','quantidadeEmpresas'));",
+                  "pm.test('valor total = 323.015.047,68', () => pm.expect(d.kpis.valorTotalUsd).to.be.closeTo(323015047.68, 0.01));",
+                  "pm.test('variação ≈ +18,35%', () => pm.expect(d.kpis.variacaoPeriodoAnteriorPct).to.be.closeTo(18.35, 0.01));",
+                  "pm.test('série tem 24 meses (todos, sem lacuna)', () => pm.expect(d.serieMensal).to.have.lengthOf(24));",
+                  "pm.test('top 10 setores', () => pm.expect(d.topSetores).to.have.lengthOf(10));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visao-geral?uf=PR&anoInicio=2024&anoFim=2025&fluxo=exportacao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visao-geral"
+              ],
+              "query": [
+                {
+                  "key": "uf",
+                  "value": "PR"
+                },
+                {
+                  "key": "anoInicio",
+                  "value": "2024"
+                },
+                {
+                  "key": "anoFim",
+                  "value": "2025"
+                },
+                {
+                  "key": "fluxo",
+                  "value": "exportacao"
+                }
+              ]
+            },
+            "description": "Período anterior 2022–2023 está dentro da cobertura, então a variação é calculada."
+          }
+        },
+        {
+          "name": "200 · PR, exportação, 2023–2025 (variação nula)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('variação nula: período anterior (2020–2022) fora da cobertura', () => pm.expect(d.kpis.variacaoPeriodoAnteriorPct).to.equal(null));",
+                  "pm.test('valor total = 466.174.516,86', () => pm.expect(d.kpis.valorTotalUsd).to.be.closeTo(466174516.86, 0.01));",
+                  "pm.test('84 empresas com operação', () => pm.expect(d.kpis.quantidadeEmpresas).to.equal(84));",
+                  "pm.test('série tem 36 meses', () => pm.expect(d.serieMensal).to.have.lengthOf(36));",
+                  "pm.test('participação do top 10 soma menos de 100% (base é o total de todos os setores)', () => { const s = d.topSetores.reduce((a, x) => a + x.participacaoPct, 0); pm.expect(s).to.be.within(67, 68); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visao-geral?uf=PR&anoInicio=2023&anoFim=2025&fluxo=exportacao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visao-geral"
+              ],
+              "query": [
+                {
+                  "key": "uf",
+                  "value": "PR"
+                },
+                {
+                  "key": "anoInicio",
+                  "value": "2023"
+                },
+                {
+                  "key": "anoFim",
+                  "value": "2025"
+                },
+                {
+                  "key": "fluxo",
+                  "value": "exportacao"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "200 · todas as UFs, importação, 2021–2025",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('série tem 60 meses', () => pm.expect(d.serieMensal).to.have.lengthOf(60));",
+                  "pm.test('soma da série = valor total', () => { const s = d.serieMensal.reduce((a, m) => a + m.valorUsd, 0); pm.expect(s).to.be.closeTo(d.kpis.valorTotalUsd, 0.5); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visao-geral?anoInicio=2021&anoFim=2025&fluxo=importacao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visao-geral"
+              ],
+              "query": [
+                {
+                  "key": "anoInicio",
+                  "value": "2021"
+                },
+                {
+                  "key": "anoFim",
+                  "value": "2025"
+                },
+                {
+                  "key": "fluxo",
+                  "value": "importacao"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "200 · filtro cruzado: setorId=S14 restringe só a série",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('KPIs ignoram o setor (continuam com o total do recorte)', () => pm.expect(d.kpis.valorTotalUsd).to.be.closeTo(466174516.86, 0.01));",
+                  "pm.test('série soma só o setor S14 (50.415.416,79)', () => { const s = d.serieMensal.reduce((a, m) => a + m.valorUsd, 0); pm.expect(s).to.be.closeTo(50415416.79, 0.01); });",
+                  "pm.test('ranking continua com 10 setores', () => pm.expect(d.topSetores).to.have.lengthOf(10));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visao-geral?uf=PR&anoInicio=2023&anoFim=2025&fluxo=exportacao&setorId=S14",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visao-geral"
+              ],
+              "query": [
+                {
+                  "key": "uf",
+                  "value": "PR"
+                },
+                {
+                  "key": "anoInicio",
+                  "value": "2023"
+                },
+                {
+                  "key": "anoFim",
+                  "value": "2025"
+                },
+                {
+                  "key": "fluxo",
+                  "value": "exportacao"
+                },
+                {
+                  "key": "setorId",
+                  "value": "S14"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "200 · recorte sem operações (série zerada, ranking vazio)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('série mantém todos os meses, com zero', () => { pm.expect(d.serieMensal).to.have.lengthOf(60); pm.expect(d.serieMensal.every(m => m.valorUsd === 0)).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visao-geral?uf=GO&anoInicio=2021&anoFim=2025&fluxo=importacao&setorId=S07",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visao-geral"
+              ],
+              "query": [
+                {
+                  "key": "uf",
+                  "value": "GO"
+                },
+                {
+                  "key": "anoInicio",
+                  "value": "2021"
+                },
+                {
+                  "key": "anoFim",
+                  "value": "2025"
+                },
+                {
+                  "key": "fluxo",
+                  "value": "importacao"
+                },
+                {
+                  "key": "setorId",
+                  "value": "S07"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "400 · fluxo inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('corpo tem a mensagem de erro', () => pm.expect(corpo.erro).to.be.a('string'));",
+                  "pm.test('mensagem cita o problema', () => pm.expect(corpo.erro).to.include(\"fluxo\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visao-geral?uf=PR&anoInicio=2023&anoFim=2025&fluxo=venda",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visao-geral"
+              ],
+              "query": [
+                {
+                  "key": "uf",
+                  "value": "PR"
+                },
+                {
+                  "key": "anoInicio",
+                  "value": "2023"
+                },
+                {
+                  "key": "anoFim",
+                  "value": "2025"
+                },
+                {
+                  "key": "fluxo",
+                  "value": "venda"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "400 · parâmetros obrigatórios ausentes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('corpo tem a mensagem de erro', () => pm.expect(corpo.erro).to.be.a('string'));",
+                  "pm.test('mensagem cita o problema', () => pm.expect(corpo.erro).to.include(\"obrigat\\u00f3rio\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visao-geral?uf=PR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visao-geral"
+              ],
+              "query": [
+                {
+                  "key": "uf",
+                  "value": "PR"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "400 · ano não numérico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('corpo tem a mensagem de erro', () => pm.expect(corpo.erro).to.be.a('string'));",
+                  "pm.test('mensagem cita o problema', () => pm.expect(corpo.erro).to.include(\"4 d\\u00edgitos\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visao-geral?anoInicio=abc&anoFim=2025&fluxo=exportacao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visao-geral"
+              ],
+              "query": [
+                {
+                  "key": "anoInicio",
+                  "value": "abc"
+                },
+                {
+                  "key": "anoFim",
+                  "value": "2025"
+                },
+                {
+                  "key": "fluxo",
+                  "value": "exportacao"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "400 · anoInicio maior que anoFim",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('corpo tem a mensagem de erro', () => pm.expect(corpo.erro).to.be.a('string'));",
+                  "pm.test('mensagem cita o problema', () => pm.expect(corpo.erro).to.include(\"maior\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visao-geral?anoInicio=2025&anoFim=2023&fluxo=exportacao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visao-geral"
+              ],
+              "query": [
+                {
+                  "key": "anoInicio",
+                  "value": "2025"
+                },
+                {
+                  "key": "anoFim",
+                  "value": "2023"
+                },
+                {
+                  "key": "fluxo",
+                  "value": "exportacao"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "400 · período fora da cobertura da base",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('corpo tem a mensagem de erro', () => pm.expect(corpo.erro).to.be.a('string'));",
+                  "pm.test('mensagem cita o problema', () => pm.expect(corpo.erro).to.include(\"cobertura\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visao-geral?anoInicio=2019&anoFim=2025&fluxo=exportacao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visao-geral"
+              ],
+              "query": [
+                {
+                  "key": "anoInicio",
+                  "value": "2019"
+                },
+                {
+                  "key": "anoFim",
+                  "value": "2025"
+                },
+                {
+                  "key": "fluxo",
+                  "value": "exportacao"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "400 · UF inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('corpo tem a mensagem de erro', () => pm.expect(corpo.erro).to.be.a('string'));",
+                  "pm.test('mensagem cita o problema', () => pm.expect(corpo.erro).to.include(\"ZZ\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visao-geral?uf=ZZ&anoInicio=2023&anoFim=2025&fluxo=exportacao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visao-geral"
+              ],
+              "query": [
+                {
+                  "key": "uf",
+                  "value": "ZZ"
+                },
+                {
+                  "key": "anoInicio",
+                  "value": "2023"
+                },
+                {
+                  "key": "anoFim",
+                  "value": "2025"
+                },
+                {
+                  "key": "fluxo",
+                  "value": "exportacao"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "400 · setorId inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('corpo tem a mensagem de erro', () => pm.expect(corpo.erro).to.be.a('string'));",
+                  "pm.test('mensagem cita o problema', () => pm.expect(corpo.erro).to.include(\"S99\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visao-geral?setorId=S99&anoInicio=2023&anoFim=2025&fluxo=exportacao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visao-geral"
+              ],
+              "query": [
+                {
+                  "key": "setorId",
+                  "value": "S99"
+                },
+                {
+                  "key": "anoInicio",
+                  "value": "2023"
+                },
+                {
+                  "key": "anoFim",
+                  "value": "2025"
+                },
+                {
+                  "key": "fluxo",
+                  "value": "exportacao"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cadeia produtiva",
+      "item": [
+        {
+          "name": "200 · empresa do exemplo do enunciado (S07)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('empresa identificada, com CNPJ formatado', () => pm.expect(d.empresa).to.eql({cnpj:'99.000.010/0001-95',razaoSocial:'Empresa Fictícia 010 Ltda.',setorId:'S07'}));",
+                  "pm.test('7 fornecedores (nivel -1) e 6 compradores (nivel 1)', () => { pm.expect(d.nos.filter(n => n.nivel === -1)).to.have.lengthOf(7); pm.expect(d.nos.filter(n => n.nivel === 1)).to.have.lengthOf(6); });",
+                  "pm.test('S03 aparece nos dois papéis (fornecedor e comprador)', () => pm.expect(d.nos.filter(n => n.setorId === 'S03').map(n => n.nivel).sort()).to.eql([-1, 1]));",
+                  "pm.test('aresta S03 → S07 tem intensidade 0,62', () => pm.expect(d.arestas).to.deep.include({origem:'S03',destino:'S07',intensidade:0.62}));",
+                  "pm.test('setor sem empresas na base (S24) vem com 0', () => pm.expect(d.nos.find(n => n.setorId === 'S24').quantidadeEmpresas).to.equal(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cadeia?cnpj=99000010000195&niveis=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cadeia"
+              ],
+              "query": [
+                {
+                  "key": "cnpj",
+                  "value": "99000010000195"
+                },
+                {
+                  "key": "niveis",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "200 · CNPJ com máscara também é aceito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('mesma empresa', () => pm.expect(pm.response.json().empresa.setorId).to.equal('S07'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cadeia?cnpj=99.000.010%2F0001-95",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cadeia"
+              ],
+              "query": [
+                {
+                  "key": "cnpj",
+                  "value": "99.000.010/0001-95"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "400 · CNPJ com tamanho inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('corpo tem a mensagem de erro', () => pm.expect(corpo.erro).to.be.a('string'));",
+                  "pm.test('mensagem cita o problema', () => pm.expect(corpo.erro).to.include(\"14 d\\u00edgitos\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cadeia?cnpj=123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cadeia"
+              ],
+              "query": [
+                {
+                  "key": "cnpj",
+                  "value": "123"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "400 · CNPJ ausente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('corpo tem a mensagem de erro', () => pm.expect(corpo.erro).to.be.a('string'));",
+                  "pm.test('mensagem cita o problema', () => pm.expect(corpo.erro).to.include(\"obrigat\\u00f3rio\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cadeia",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cadeia"
+              ],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "400 · niveis não suportado (apenas 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('corpo tem a mensagem de erro', () => pm.expect(corpo.erro).to.be.a('string'));",
+                  "pm.test('mensagem cita o problema', () => pm.expect(corpo.erro).to.include(\"niveis\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cadeia?cnpj=99000010000195&niveis=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cadeia"
+              ],
+              "query": [
+                {
+                  "key": "cnpj",
+                  "value": "99000010000195"
+                },
+                {
+                  "key": "niveis",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "404 · CNPJ bem formado mas inexistente na base",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('corpo tem a mensagem de erro', () => pm.expect(corpo.erro).to.be.a('string'));",
+                  "pm.test('mensagem cita o problema', () => pm.expect(corpo.erro).to.include(\"n\\u00e3o encontrada\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cadeia?cnpj=12345678000199",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cadeia"
+              ],
+              "query": [
+                {
+                  "key": "cnpj",
+                  "value": "12345678000199"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empresas (rota auxiliar)",
+      "item": [
+        {
+          "name": "200 · lista de empresas (400, inclusive sem operações)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('400 empresas', () => pm.expect(d).to.have.lengthOf(400));",
+                  "pm.test('campos esperados', () => pm.expect(d[0]).to.have.all.keys('cnpj','razaoSocial','uf','setorId','setorNome'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/empresas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "empresas"
+              ],
+              "query": []
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}
