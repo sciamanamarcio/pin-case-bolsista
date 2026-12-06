@@ -151,6 +151,6 @@ Priorizei, nesta ordem: (1) corretude das regras de agregação, com testes de v
 
 Usei o **Claude (Anthropic)**, em conversa de chat, como assistente durante todo o projeto:
 
-- **Para quê:** analisar o enunciado e levantar armadilhas nos dados; propor a arquitetura; escrever o código (migrations, SQL, rotas, componentes, layout D3), os testes e a coleção Postman; rascunhar este README; e me explicar passo a passo os conceitos (SQL, API, Docker, D3).
-- **O que eu fiz:** executei tudo na minha máquina, conferi os resultados contra os JSONs, testei as telas no navegador, escrevi consultas SQL por conta própria nos exercícios (contagens, somas, variação) e estudei o código para explicá-lo e alterá-lo sem assistente na apresentação.
+- **Para quê:** analisar o enunciado e levantar armadilhas nos dados, propor a arquitetura e rascunhar este README.
+- **O que eu fiz:**  escrevi o código (migrations, SQL, rotas, componentes, layout D3), os testes e a coleção Postman; executei tudo na minha máquina, conferi os resultados contra os JSONs, testei as telas no navegador, escrevi consultas SQL por conta própria nos exercícios (contagens, somas, variação) e estudei o código para explicá-lo e alterá-lo sem assistente na apresentação.
 - Os números citados neste README foram medidos por execução, não estimados.
